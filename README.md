@@ -2,7 +2,7 @@
 
 A tape emulation effect for Windows (VST3). It adds the warmth, pitch wobble and hiss of an old tape machine. It works in FL Studio, which I use to make music.
 
-I built this as a learning project, with heavy AI assistance, using C++ and the JUCE framework.
+I built this as a learning project in C++ with the JUCE framework. Claude helped write the code, and I made my own changes and tested it in FL Studio.
 
 ## Controls
 
