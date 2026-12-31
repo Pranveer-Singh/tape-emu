@@ -30,4 +30,4 @@ Sign in to GitHub, open the latest successful run under the Actions tab, and dow
 
 ## Known limits
 
-It is stereo only and uses JUCE's basic control panel. Fast knob movements are not smoothed, so they may click. High Drive settings can add some digital harshness, because there is no oversampling yet.
+It is stereo only and uses JUCE's basic control panel. Knob changes are smoothed over 20 ms (50 ms for Wow and Flutter), except Tone, so a very fast Tone sweep may still click. High Drive settings can add some digital harshness, because there is no oversampling yet.

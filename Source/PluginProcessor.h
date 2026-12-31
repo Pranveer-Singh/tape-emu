@@ -34,7 +34,9 @@ public:
 private:
     juce::AudioProcessorValueTreeState apvts;
     tape::TapeChannel channels[2];
-    juce::SmoothedValue<float> smDrive, smMix;
+    // Ramped copies of the knobs, so turning or automating one does not click.
+    // Wow and Flutter change the delay time, so they get a longer ramp.
+    juce::SmoothedValue<float> smDrive, smWow, smFlutter, smNoise, smMix, smOutput;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (TapeEmuProcessor)

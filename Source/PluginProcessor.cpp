@@ -35,27 +35,51 @@ void TapeEmuProcessor::prepareToPlay (double sr, int)
     channels[0].prepare (sr, 12345u);
     channels[1].prepare (sr, 987654u);   // different seed/phase => subtle stereo drift
     setLatencySamples (channels[0].latencySamples());
+
+    auto init = [this, sr] (juce::SmoothedValue<float>& sm, const char* id, double seconds)
+    {
+        sm.reset (sr, seconds);
+        sm.setCurrentAndTargetValue (*apvts.getRawParameterValue (id));
+    };
+    init (smDrive,   "drive",   0.02);
+    init (smWow,     "wow",     0.05);
+    init (smFlutter, "flutter", 0.05);
+    init (smNoise,   "noise",   0.02);
+    init (smMix,     "mix",     0.02);
+    init (smOutput,  "output",  0.02);
 }
 
 void TapeEmuProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer&)
 {
     juce::ScopedNoDenormals noDenormals;
 
+    smDrive.setTargetValue   (*apvts.getRawParameterValue ("drive"));
+    smWow.setTargetValue     (*apvts.getRawParameterValue ("wow"));
+    smFlutter.setTargetValue (*apvts.getRawParameterValue ("flutter"));
+    smNoise.setTargetValue   (*apvts.getRawParameterValue ("noise"));
+    smMix.setTargetValue     (*apvts.getRawParameterValue ("mix"));
+    smOutput.setTargetValue  (*apvts.getRawParameterValue ("output"));
+
     tape::Params p;
-    p.driveDb  = *apvts.getRawParameterValue ("drive");
-    p.wow      = *apvts.getRawParameterValue ("wow");
-    p.flutter  = *apvts.getRawParameterValue ("flutter");
-    p.toneHz   = *apvts.getRawParameterValue ("tone");
-    p.noise    = *apvts.getRawParameterValue ("noise");
-    p.mix      = *apvts.getRawParameterValue ("mix");
-    p.outputDb = *apvts.getRawParameterValue ("output");
+    p.toneHz = *apvts.getRawParameterValue ("tone");
 
     const int n = buf.getNumSamples();
-    for (int ch = 0; ch < std::min (2, buf.getNumChannels()); ++ch)
+    const int numCh = std::min (2, buf.getNumChannels());
+    for (int i = 0; i < n; ++i)
     {
-        float* d = buf.getWritePointer (ch);
-        for (int i = 0; i < n; ++i)
+        // Both channels share the same ramp position
+        p.driveDb  = smDrive.getNextValue();
+        p.wow      = smWow.getNextValue();
+        p.flutter  = smFlutter.getNextValue();
+        p.noise    = smNoise.getNextValue();
+        p.mix      = smMix.getNextValue();
+        p.outputDb = smOutput.getNextValue();
+
+        for (int ch = 0; ch < numCh; ++ch)
+        {
+            float* d = buf.getWritePointer (ch);
             d[i] = channels[ch].process (d[i], p);
+        }
     }
 }
 
